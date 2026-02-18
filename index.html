@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-Day Training Camp — InvestorHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #06060a;
+    --dark: #0e0e16;
+    --panel: #13131e;
+    --border: #1e1e2e;
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.09);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.07);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.08);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.08);
+    --muted: #4a4a6a;
+    --text: #c8c8e0;
+    --bright: #eeeef8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; }
+
+  /* TOP */
+  .header { background: var(--dark); border-bottom: 1px solid var(--border); padding: 20px 28px; }
+  .header-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: var(--amber); margin-bottom: 4px; }
+  .header-sub { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* LAYOUT */
+  .page { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* PREAMBLE */
+  .preamble { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--amber); padding: 20px 24px; margin-bottom: 32px; }
+  .preamble p { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .preamble p + p { margin-top: 10px; }
+  .preamble strong { color: var(--bright); }
+
+  /* DAY CARD */
+  .day-card { margin-bottom: 28px; }
+  .day-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 14px; }
+  .day-number { font-family: 'Bebas Neue', sans-serif; font-size: 52px; letter-spacing: 2px; line-height: 0.85; flex-shrink: 0; }
+  .day-1 .day-number { color: var(--amber); }
+  .day-2 .day-number { color: var(--amber); }
+  .day-3 .day-number { color: rgba(245,158,11,0.75); }
+  .day-4 .day-number { color: rgba(245,158,11,0.75); }
+  .day-5 .day-number { color: var(--green); }
+  .day-6 .day-number { color: var(--blue); }
+
+  .day-meta { padding-top: 4px; }
+  .day-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .day-title { font-size: 20px; color: var(--bright); font-weight: 600; margin-bottom: 4px; }
+  .day-goal { font-size: 13px; color: var(--muted); font-style: italic; }
+
+  /* SESSIONS */
+  .sessions { display: grid; gap: 6px; margin-bottom: 12px; }
+  .session { background: var(--panel); border: 1px solid var(--border); padding: 14px 18px; display: grid; grid-template-columns: 70px 1fr; gap: 16px; align-items: start; }
+  .session-time { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--amber); font-weight: 600; padding-top: 1px; }
+  .session-body { }
+  .session-title { font-size: 14px; color: var(--bright); font-weight: 500; margin-bottom: 4px; }
+  .session-desc { font-size: 12.5px; color: var(--text); line-height: 1.6; }
+  .session-desc em { color: var(--muted); font-style: italic; }
+  .session-tool { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 1px 6px; margin: 4px 2px 0 0; text-transform: uppercase; letter-spacing: 0.5px; }
+  .session-tool.pdf { color: rgba(239,68,68,0.8); border-color: rgba(239,68,68,0.2); }
+  .session-tool.ai { color: rgba(96,165,250,0.9); border-color: rgba(96,165,250,0.2); }
+  .session-tool.drill { color: var(--amber); border-color: rgba(245,158,11,0.2); }
+  .session-tool.pod { color: rgba(34,197,94,0.8); border-color: rgba(34,197,94,0.2); }
+
+  .session.highlight { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.03); }
+  .session.keytest { border-color: rgba(34,197,94,0.3); background: var(--green-dim); }
+
+  /* GATE */
+  .gate { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.25); padding: 14px 18px; margin-top: 8px; display: flex; align-items: flex-start; gap: 14px; }
+  .gate-icon { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--green); text-transform: uppercase; letter-spacing: 1.5px; flex-shrink: 0; padding-top: 2px; }
+  .gate-body { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .gate-body strong { color: var(--green); }
+
+  /* TOTAL */
+  .day-total { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; padding-top: 6px; letter-spacing: 0.5px; }
+
+  /* DAY DIVIDER */
+  .day-divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* TOOLS SECTION */
+  .tools-section { margin-bottom: 28px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: var(--bright); margin-bottom: 14px; }
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 600px) { .tool-grid { grid-template-columns: 1fr; } }
+  .tool-card { background: var(--panel); border: 1px solid var(--border); padding: 14px 16px; }
+  .tool-name { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .tool-name.pdf { color: rgba(239,68,68,0.8); }
+  .tool-name.ai { color: rgba(96,165,250,0.9); }
+  .tool-name.drill { color: var(--amber); }
+  .tool-name.pod { color: rgba(34,197,94,0.8); }
+  .tool-name.quiz { color: var(--muted); }
+  .tool-use { font-size: 12.5px; color: var(--text); line-height: 1.6; }
+  .tool-dont { font-size: 12px; color: rgba(239,68,68,0.7); line-height: 1.5; margin-top: 6px; font-style: italic; }
+
+  /* 10 FACTS */
+  .facts-section { background: var(--panel); border: 1px solid var(--border); padding: 20px 24px; margin-bottom: 28px; }
+  .facts-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); margin-bottom: 14px; }
+  .fact-item { display: grid; grid-template-columns: 26px 1fr; gap: 12px; margin-bottom: 10px; align-items: start; }
+  .fact-item:last-child { margin-bottom: 0; }
+  .fact-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); padding-top: 2px; }
+  .fact-text { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+  .fact-text .kf { display: inline-block; background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--amber); padding: 0 5px; margin: 0 2px; }
+
+  /* AI PROTOCOL */
+  .ai-protocol { background: rgba(96,165,250,0.05); border: 1px solid rgba(96,165,250,0.2); border-left: 3px solid var(--blue); padding: 18px 22px; margin-bottom: 28px; }
+  .ai-protocol .title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+  .ai-protocol p { font-size: 13.5px; color: var(--text); line-height: 1.75; }
+  .ai-protocol p + p { margin-top: 10px; }
+  .ai-protocol code { font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: rgba(96,165,250,0.1); color: var(--blue); padding: 2px 6px; }
+
+  /* DONT LIST */
+  .dont-section { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.2); padding: 18px 22px; margin-bottom: 28px; }
+  .dont-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 12px; }
+  .dont-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--text); line-height: 1.5; }
+  .dont-item:last-child { margin-bottom: 0; }
+  .dont-item::before { content: '✕'; color: var(--red); flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding-top: 1px; }
+
+  /* FINAL */
+  .final-note { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--amber); padding: 20px 24px; text-align: center; }
+  .final-quote { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--amber); font-style: italic; line-height: 1.7; }
+
+  /* BADGE */
+  .badge { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; padding: 2px 7px; border-radius: 0; margin-left: 8px; vertical-align: middle; }
+  .badge.hard { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.3); color: var(--red); }
+  .badge.key { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.3); color: var(--amber); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">6-Day Training Camp</div>
+  <div class="header-sub">InvestorHub · Emma Screening · Zero to Ready</div>
+</div>
+
+<div class="page">
+
+  <!-- PREAMBLE -->
+  <div class="preamble">
+    <p>You have 6 days. The call is 30 minutes. Emma tests three things: SaaS exposure, outbound experience, and understanding of the problem. The rest of the 89 pages is context that supports those three answers. <strong>You don't need to know everything. You need to not fumble the 5 critical moments.</strong></p>
+    <p>This plan is built around one principle: passive consumption is not preparation. Every hour with the PDFs counts only if it's followed by a brain dump. Every drill only sharpens you if you speak before you reveal. The podcasts are for commutes. The AI is for sparring. The simulator is for scoring yourself honestly.</p>
+    <p>Total active study across 6 days: <strong>roughly 8–9 hours.</strong> That's it. The rest is consolidation and sleep.</p>
+  </div>
+
+  <!-- TOOL ROLES -->
+  <div class="tools-section">
+    <div class="section-title">What Each Tool Is For</div>
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-name pdf">PDFs (both)</div>
+        <div class="tool-use">Active reading with a pen. Mark only what you don't already know. Read each section once — then immediately close it and brain dump. Never re-read a section just to re-read it.</div>
+        <div class="tool-dont">Don't highlight everything. Don't re-read passively. If you've read it once, only go back to fix a specific gap.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name ai">AI Roleplay (Claude)</div>
+        <div class="tool-use">Your sparring partner. Use for adversarial Emma roleplay, teach-back testing, and full mock interviews. Most effective tool you have. Use it from Day 3 onwards only — you need the foundation first.</div>
+        <div class="tool-dont">Don't use it to check your understanding before you've attempted an answer. Speak first, then ask.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name drill">Drill Simulator</div>
+        <div class="tool-use">Score yourself honestly on all 6 rounds. Your gaps are wherever you score under 4/6. Use it Day 4 onwards. Speak every answer before hitting Reveal — that's the entire point of the tool.</div>
+        <div class="tool-dont">Don't read the ideal answers before attempting. Don't use it as a revision guide — use it as a test.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name pod">NotebookLM Podcasts</div>
+        <div class="tool-use">Commute only. Good for passive reinforcement and hearing the ideas in conversation form. Consolidates what you've already learned through active study.</div>
+        <div class="tool-dont">Don't count this as a study session. It's not. It's background reinforcement.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name quiz">Quizzes</div>
+        <div class="tool-use">Recognition testing — useful after your first read of each section to check you haven't missed anything obvious. Lower value than brain dumps but quick.</div>
+        <div class="tool-dont">Don't use quizzes instead of brain dumps. Recognition ≠ recall. You need recall under pressure.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="day-card day-1">
+    <div class="day-header">
+      <div class="day-number">01</div>
+      <div class="day-meta">
+        <div class="day-label">6 days out</div>
+        <div class="day-title">Foundation — The Problem</div>
+        <div class="day-goal">Goal: Understand the structural gap deeply enough to explain it cold. Everything flows from this.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Section 2 — The Problem (89-page PDF)</div>
+          <div class="session-desc">Pen in hand. Mark: the top-20 gap, the SPP mechanism, the consequence cascade (all 6 links), the stats you can defend. Don't mark everything — mark what you didn't already know.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Brain Dump — Section 2 <span class="badge key">Core Skill</span></div>
+          <div class="session-desc">Close the PDF. Blank piece of paper. Write everything you can remember: the gap, the consequences, the examples with numbers. Don't stop until you hit 5 minutes of nothing. Then open the PDF and mark only what you missed. Those gaps are tomorrow's focus.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Section 3 — The Product + Flywheel</div>
+          <div class="session-desc">Mark the 4 modules, what each replaces, and the flywheel loop. Note the PharmAust, Altech, RareX, and Brookside examples — these are your evidence when you need to make consequences concrete.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">15 min</div>
+        <div class="session-body">
+          <div class="session-title">Brain Dump — Section 3</div>
+          <div class="session-desc">Same process. Name all 4 modules from memory. Describe the flywheel as a loop, not a list. Name at least 2 client examples with numbers. Compare to PDF.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">15 min</div>
+        <div class="session-body">
+          <div class="session-title">Read the Emma 5-page prep doc in full</div>
+          <div class="session-desc">This is short. Read it twice. Note her 3 focus areas. Note the move-by-move answer structures. This is your targeting document — not your knowledge document.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">Commute</div>
+        <div class="session-body">
+          <div class="session-title">NotebookLM — Sections 2 & 3</div>
+          <div class="session-desc"><em>Passive reinforcement only. Don't count this as study time.</em><br><span class="session-tool pod">Podcast</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>Before you sleep:</strong> Can you explain the structural problem in 3 sentences without notes? Can you name all 4 modules and the flywheel logic? If no — re-do the brain dump, not the reading.</div>
+    </div>
+    <div class="day-total">Active study: ~1h 30min</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- DAY 2 -->
+  <div class="day-card day-2">
+    <div class="day-header">
+      <div class="day-number">02</div>
+      <div class="day-meta">
+        <div class="day-label">5 days out</div>
+        <div class="day-title">Company + Competition + UK</div>
+        <div class="day-goal">Goal: The credibility facts cold. The competitive distinction clear. The UK regulatory argument solid.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Sections 1 + 4 — Company Story + Competition</div>
+          <div class="session-desc">Section 1: mark the Fresh Equities pivot, EVP as lead investor, the growth metrics. Section 4: mark the two-question distinction (institutional vs D2I) and why incumbents can't pivot. You don't need to memorise every competitor — you need the pattern.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">15 min</div>
+        <div class="session-body">
+          <div class="session-title">Brain Dump — Sections 1 + 4</div>
+          <div class="session-desc">Name the 5 key company facts. Name 3 incumbents and why none are real competitors. Explain the innovator's dilemma in 2 sentences. Compare to PDF.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">25 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Section 5 — UK Opportunity <span class="badge key">Slow Down Here</span></div>
+          <div class="session-desc">This is the "wow" moment in the call. Read slowly. Mark: AIM (700+ companies, current ~20 UK clients), the POATRs regulation (20% → 75%, January 2026), the 6→3 day retail offer period, and the competitive vacuum table. Understand the causal chain: regulation creates demand → demand requires engagement infrastructure → infrastructure is InvestorHub.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">15 min</div>
+        <div class="session-body">
+          <div class="session-title">Brain Dump — Section 5</div>
+          <div class="session-desc">Explain the UK opportunity in 4 sentences from memory. Include: AIM sweet spot, the specific regulation name and threshold change, the competitive vacuum, and why timing is structural not opportunistic.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">Commute</div>
+        <div class="session-body">
+          <div class="session-title">NotebookLM — Sections 1, 4, 5</div>
+          <div class="session-desc"><em>Passive reinforcement only.</em><br><span class="session-tool pod">Podcast</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>Before you sleep:</strong> Without notes — what is the POATRs threshold change and why does it specifically benefit InvestorHub? Can you explain why Q4 can't just add retail features? If you can answer both in under 60 seconds, Day 2 is done.</div>
+    </div>
+    <div class="day-total">Active study: ~1h 15min</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- DAY 3 -->
+  <div class="day-card day-3">
+    <div class="day-header">
+      <div class="day-number">03</div>
+      <div class="day-meta">
+        <div class="day-label">4 days out</div>
+        <div class="day-title">Your Story + First Time In the Ring</div>
+        <div class="day-goal">Goal: Lock in your personal bridges. Then get hit for the first time. Surface the gaps you don't know you have.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Sections 6 + 7 — Buyer Personas + Doctrine Alignment</div>
+          <div class="session-desc">Section 6: mark the CFO fears specifically (the 6 fears list) and the downside vs upside framing table. Section 7: read the verification questions you'll ask Emma — these are your questions for the last 15 minutes of the call. Don't just note them — understand why each one signals depth.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">30 min</div>
+        <div class="session-body">
+          <div class="session-title">Speak Your Own Story Aloud — Record It <span class="badge key">Critical</span></div>
+          <div class="session-desc">No notes. Phone recording. Deliver these 4 answers aloud back to back: (1) The experience gap opening — acknowledge, evidence, reframe. (2) PT → SaaS bridge — subscription model, retention insight. (3) "Why InvestorHub?" — structural reasons, not enthusiasm. (4) "Why BDR?" — judgment development, not stepping stone. Then listen back once. Mark every moment that sounds defensive, combative, or memorised.<br><span class="session-tool">phone recording</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">45 min</div>
+        <div class="session-body">
+          <div class="session-title">First AI Roleplay — Raw, No Notes <span class="badge hard">Hard</span></div>
+          <div class="session-desc">Open a conversation with Claude. Type: <em>"Emma mode — screening call, 30 minutes, go hard. Start with my background."</em> Answer every question without notes. Don't pause to think for more than 5 seconds. When you finish, type: <em>"What went wrong? What did I fumble?"</em> Write down the 3 biggest gaps — not the things you got right, only the failures.<br><span class="session-tool ai">AI</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">10 min</div>
+        <div class="session-body">
+          <div class="session-title">Log Your 3 Gaps</div>
+          <div class="session-desc">Write them physically on paper. These become Day 4's priority. Not the things you knew — the things you fumbled. That list is your training target.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>Before you sleep:</strong> Do you have 3 specific fumbles written down from the roleplay? If yes, Day 3 is done. If you "didn't really fumble anything" — you weren't being honest with yourself. Go again.</div>
+    </div>
+    <div class="day-total">Active study: ~1h 45min</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- DAY 4 -->
+  <div class="day-card day-4">
+    <div class="day-header">
+      <div class="day-number">04</div>
+      <div class="day-meta">
+        <div class="day-label">3 days out</div>
+        <div class="day-title">Full Drill Session + Fix the Gaps</div>
+        <div class="day-goal">Goal: Run the full simulator honestly. Surface your specific weak rounds. Fix only those — don't re-study everything.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session highlight">
+        <div class="session-time">60 min</div>
+        <div class="session-body">
+          <div class="session-title">Run All 6 Rounds of the Drill Simulator <span class="badge key">Full Run</span></div>
+          <div class="session-desc">Speak every answer before hitting Reveal. Score yourself honestly on every checklist. Mark any round where you score under 4/6 — those are your weak spots. Round 6 (pressure traps) is the most important — this is where your specific failure modes live. Don't rush it.<br><span class="session-tool drill">Drill Simulator</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">25 min</div>
+        <div class="session-body">
+          <div class="session-title">Fix Weak Rounds Only</div>
+          <div class="session-desc">For every round you scored under 4/6 — go back to the specific section of the prep PDFs that covers it. Not the whole document. The specific gap. Read it once. Brain dump it. Done.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">35 min</div>
+        <div class="session-body">
+          <div class="session-title">Targeted AI Roleplay — Weak Rounds Only <span class="badge hard">Hard</span></div>
+          <div class="session-desc">Tell Claude your 3 lowest-scoring rounds from the simulator. Type: <em>"Emma mode — pressure me specifically on [rounds X, Y, Z]. Go harder than last time on these."</em> The pressure scenarios from Round 6 are especially important here — the 3-month answer trap and the disqualification question.<br><span class="session-tool ai">AI</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>Before you sleep:</strong> Re-run only your lowest-scoring rounds. Can you hit 5/6 on all of them now? Can you answer the 3-month success question without mentioning activity metrics? If yes — Day 4 is done.</div>
+    </div>
+    <div class="day-total">Active study: ~2 hours</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- DAY 5 -->
+  <div class="day-card day-5">
+    <div class="day-header">
+      <div class="day-number">05</div>
+      <div class="day-meta">
+        <div class="day-label">2 days out</div>
+        <div class="day-title">Full Mock Call + Tone Calibration</div>
+        <div class="day-goal">Goal: Run the complete 30-minute interview start to finish. Fix the tone issues that only show up at full length.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session">
+        <div class="session-time">10 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Round 6 Failure Modes List</div>
+          <div class="session-desc">The tone warning summary at the bottom of Round 6 in the simulator. Read it like a scouting report before a fight. Five specific tendencies: combative, stat-stacking, volume-theatre, sounds memorised, invented confidence. Know them by name.<br><span class="session-tool drill">Drill Simulator</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">45 min</div>
+        <div class="session-body">
+          <div class="session-title">Full 30-Minute Mock Interview — Recorded <span class="badge hard">Hard</span><span class="badge key">Most Important Session</span></div>
+          <div class="session-desc">Type: <em>"Emma mode — full 30-minute screen from cold open. Cover all 3 of her focus areas plus pressure questions. I'll ask you 3 questions at the end. Go."</em> Record on your phone. Treat it like the real call. Stand up if it helps. Don't stop mid-answer to rethink — push through every fumble the way you would in the real call.<br><span class="session-tool ai">AI</span><span class="session-tool">phone recording</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Listen Back — Mark 3 Specific Moments</div>
+          <div class="session-desc">Listen at 1x speed. Mark every moment where you: (a) went combative — tried to correct Emma rather than reframe, (b) used a stat you're not certain of, (c) sounded like you were reading from a document. You're looking for tone, not content.<br><span class="session-tool">phone recording</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">15 min</div>
+        <div class="session-body">
+          <div class="session-title">Re-drill Those 3 Moments Only</div>
+          <div class="session-desc">Just those 3. Aloud. Until they feel natural, not rehearsed. Stop when it sounds like you're thinking, not reciting.<br><span class="session-tool ai">AI</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>The real test:</strong> Does the recording sound like someone who thinks this way naturally — or someone reading notes? If you can hear the difference, you know what to fix. If it already sounds natural, Day 5 is done early.</div>
+    </div>
+    <div class="day-total">Active study: ~1h 30min</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- DAY 6 -->
+  <div class="day-card day-6">
+    <div class="day-header">
+      <div class="day-number">06</div>
+      <div class="day-meta">
+        <div class="day-label">Day before</div>
+        <div class="day-title">Consolidate. Don't Add. Rest.</div>
+        <div class="day-goal">Goal: No new information. Sharpen what you have. Arrive calm, not loaded.</div>
+      </div>
+    </div>
+
+    <div class="sessions">
+      <div class="session">
+        <div class="session-time">20 min</div>
+        <div class="session-body">
+          <div class="session-title">Read the Emma 5-Page Prep Doc — Once Only</div>
+          <div class="session-desc">The short PDF. Read it once. This is your targeting reminder — her 3 focus areas, the move-by-move structures, the pre-call checklist at the end of Section 9. Don't read the 89-page guide today.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session highlight">
+        <div class="session-time">10 min</div>
+        <div class="session-body">
+          <div class="session-title">Write the 10 Key Facts From Memory</div>
+          <div class="session-desc">Single sheet of paper. No notes. The 10 facts are listed below — write what you can recall of each. This is your brain dump gate for the whole camp. If you can write 8+/10 cleanly, you're ready.<br><span class="session-tool">pen + paper</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">5 min</div>
+        <div class="session-body">
+          <div class="session-title">Read Your 3 Questions for Emma</div>
+          <div class="session-desc">From Section 9, Part D of the 89-page guide. Pick the 3 you'll actually ask. Know why you're asking each one. These should sound like you've thought about the role's quality, not like you're filling time.<br><span class="session-tool pdf">PDF</span></div>
+        </div>
+      </div>
+      <div class="session">
+        <div class="session-time">Commute</div>
+        <div class="session-body">
+          <div class="session-title">NotebookLM — Any Section</div>
+          <div class="session-desc"><em>Passive only. Low intensity. Let it wash over you.</em><br><span class="session-tool pod">Podcast</span></div>
+        </div>
+      </div>
+      <div class="session keytest">
+        <div class="session-time">Evening</div>
+        <div class="session-body">
+          <div class="session-title">No Studying</div>
+          <div class="session-desc">Stop. The preparation is done. Adding new material the night before loads cognitive weight without value. Sleep. The knowledge is in you. Tomorrow's job is to let it come out naturally — not perform it.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate">
+      <div class="gate-icon">Gate</div>
+      <div class="gate-body"><strong>Morning of the call:</strong> Read the pre-call checklist from Section 9 of the prep doc. Audio check. Water. Stand up for the first 5 minutes if you need energy. Dial in at calm confidence — not flat, not hyper.</div>
+    </div>
+    <div class="day-total">Active study: ~35 min</div>
+  </div>
+
+  <div class="day-divider"></div>
+
+  <!-- 10 FACTS -->
+  <div class="facts-section">
+    <div class="facts-title">The 10 Facts to Have Cold — Brain Dump Test on Day 6</div>
+    <div class="fact-item">
+      <div class="fact-num">01</div>
+      <div class="fact-text">Origin story: Fresh Equities (2017) → InvestorHub (2022 pivot). Ben Williamson (commercial) + Rhys Davis (product/tech). Why they pivoted: saw companies couldn't communicate with their own shareholders.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">02</div>
+      <div class="fact-text">Funding: <span class="kf">~$9M AUD raised</span> across extended Series A. Lead investor: <span class="kf">EVP</span> — a VC that exclusively invests in B2B SaaS. Revenue tripled in 13 months. <span class="kf">31.7% CMGR</span>.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">03</div>
+      <div class="fact-text">Client base: <span class="kf">200+ listed companies globally</span>. <span class="kf">4% of all ASX companies</span>. UK is ~10% of total clients (~20 companies). <span class="kf">500,000+ unique investors</span> engaged on platform.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">04</div>
+      <div class="fact-text">The 4 modules: Investor Centre (Hub), Communications Hub, Intelligence Hub, Capital Raise Tools. Each feeds data into the others — the flywheel. Client range: <span class="kf">$2M to $6B market cap</span>.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">05</div>
+      <div class="fact-text">The structural gap: companies communicate with their <span class="kf">top 20 institutional holders</span> only. Retail investors drive up to <span class="kf">80% of daily trading volume</span> but receive nothing beyond dense regulatory filings.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">06</div>
+      <div class="fact-text">Broker fees on capital raises: <span class="kf">4–8%</span> of the total raised. A $10M raise costs $600K–$800K in broker fees. InvestorHub enables raises direct to existing shareholders — reducing or eliminating that cost.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">07</div>
+      <div class="fact-text">Real examples: PharmAust <span class="kf">$2M SPP target → $7.8M raised (4x)</span>. Altech: <span class="kf">$15.8M raised in a down market</span>. RareX: raised $1.5M, saved <span class="kf">$100K in broker fees</span>. Brookside: stopped a live selloff via registry alert.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">08</div>
+      <div class="fact-text">Competition: Q4 (<span class="kf">TSX-listed, 2,600+ clients, half the S&amp;P 500</span>), Nasdaq IR, Irwin, EQS, Computershare. All institutional-only. None do D2I retail engagement. InvestorHub is creating a category, not competing for share.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">09</div>
+      <div class="fact-text">AIM: <span class="kf">700+ companies</span>, mirrors ASX small-cap ecosystem. UK sweet spot. FTSE 100/250 are future targets. Nomads (finnCap, Cenkos, SP Angel) are potential referral partners.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-num">10</div>
+      <div class="fact-text">POATRs regulation: effective <span class="kf">January 2026</span>. Prospectus threshold raised from <span class="kf">20% → 75%</span> of existing share capital. Retail offer period cut from <span class="kf">6 → 3 working days</span>. Companies can raise more, faster — but only if they have a pre-engaged retail base. That's InvestorHub.</div>
+    </div>
+  </div>
+
+  <!-- AI PROTOCOL -->
+  <div class="ai-protocol">
+    <div class="title">How to Use Claude for Roleplay — Exact Prompts</div>
+    <p>Each session works best with a specific instruction so the roleplay is adversarial, not supportive. Copy these exactly.</p>
+    <p><strong>Day 3 — First raw roleplay:</strong><br><code>"Emma mode — screening call, 30 minutes, go hard. Start with my background. Push back on every answer. Don't accept vague responses. If I use a stat, ask me where it's from."</code></p>
+    <p><strong>Day 4 — Targeted weak rounds:</strong><br><code>"Emma mode — pressure me specifically on [name the rounds]. Harder than last time. If I go combative, call it out."</code></p>
+    <p><strong>Day 5 — Full mock:</strong><br><code>"Emma mode — full 30-minute screen from cold open. Cover all 3 of her focus areas plus the pressure scenarios. End when I've asked you 3 questions. Don't soften anything."</code></p>
+    <p><strong>Mid-session diagnostic (pause and type this anytime):</strong><br><code>"Freeze — what went wrong in that last answer? Was it tone, content, or a specific failure mode?"</code></p>
+  </div>
+
+  <!-- DON'T DO -->
+  <div class="dont-section">
+    <div class="dont-title">What Not to Do</div>
+    <div class="dont-item">Re-read sections you've already brain-dumped. If you can recall it, you know it. Re-reading for comfort is avoidance.</div>
+    <div class="dont-item">Use the podcasts as a study session substitute. Commute only. They don't count.</div>
+    <div class="dont-item">Add new material on Day 6. Consolidation beats accumulation the day before.</div>
+    <div class="dont-item">Score yourself generously on the drill simulator. 4/6 that you faked is worthless. 3/6 that you earned is your actual training target.</div>
+    <div class="dont-item">Practise your strengths. 80% of drill time should be on your weak spots, not the answers that already feel good.</div>
+    <div class="dont-item">Stack stats you can't defend (99%, 87%, 75% trading volume). The structural point lands without the number. Hesitation on a stat you can't source costs more credibility than the stat is worth.</div>
+    <div class="dont-item">Study after 10pm the night before. Fatigue corrupts tone. You'll sound anxious. Sleep wins.</div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="final-note">
+    <div class="final-quote">
+      "If behaviour doesn't change, you didn't learn. You didn't read 80+ pages to impress someone with facts.<br>You read them to change how you think about this market, this buyer, and this role.<br>If the thinking has changed, the conversation will take care of itself."<br><br>
+      — Section 9, InvestorHub Prep Doc
+    </div>
+  </div>
+
+</div><!-- /page -->
+</body>
+</html>
